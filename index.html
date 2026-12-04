@@ -65,6 +65,7 @@ ul{margin:0;padding-left:20px}li{margin:4px 0}
 <div><label for="ret">Trip type</label><select id="ret"><option value="1">Round trip</option><option value="0">One way</option></select></div>
 <div><label for="days">Total days</label><input id="days" type="number" min="1" max="40" value="6"></div>
 <div><label for="n">Travellers</label><input id="n" type="number" min="1" max="20" value="2"></div>
+<div><label for="party">Who is travelling?</label><select id="party"><option value="solo">Solo</option><option value="couple" selected>Couple</option><option value="family">Family</option><option value="friends">Friends / group</option></select></div>
 <div><label for="bud">Maximum budget (₹, whole trip)</label><input id="bud" type="number" min="0" step="1000" placeholder="e.g. 150000"></div>
 <div><label for="mon">Travel month</label><select id="mon"></select></div>
 </div>
@@ -155,8 +156,8 @@ async function load(){
   const b=C[bn],res=await Promise.all([...pts.map(near),...[[0,0],[.16,0],[-.16,0],[0,.16],[0,-.16]].map(o=>near({lat:b.lat+o[0],lon:b.lon+o[1]}))]);
   pts.forEach((p,k)=>legs[p.i].sm.push({km:p.km,list:res[k]}));
   const seen=new Set(),dest=[];res.slice(pts.length).flat().forEach(p=>{if(!seen.has(p.t)){seen.add(p.t);p.dd=hav(p,b);dest.push(p)}});
-  D={key:key(),G,from:C[f],to:b,legs,dest};
-  msg(legs.every(l=>l.ok)?"":"Road routing was unavailable for some legs, so those distances are estimated from the straight line.",1);show()}
+  D={key:key(),G,from:C[f],to:b,legs,dest,pois:[]};
+  msg(legs.every(l=>l.ok)?"":"Road routing was unavailable for some legs, so those distances are estimated from the straight line.",1);await loadLocalPOI();show()}
  catch(e){msg(/^Couldn/.test(e.message)?e.message:`Couldn’t reach the map services (${e.message}). Inside Claude’s preview these lookups are blocked. Open the page from GitHub Pages or from your computer, or try the example.`,1)}
  $("go").disabled=false}
 const SAMPLE=()=>{const G=guide("Ladakh"),C=n=>{const k=G.co[n.toLowerCase()];return{name:n,lat:k[0],lon:k[1]}},H={name:"Hyderabad",lat:17.385,lon:78.487},
@@ -208,8 +209,24 @@ function plan(P,mode,tier){
  warn:(G.season||[]).filter(s=>P.mon<s[1]||P.mon>s[2]).map(s=>`⚠️ ${s[0]} may be closed or risky in ${MON[P.mon-1]}.`),
  chain:[[D.from.name,""],...rs.flatMap((r,i)=>[[r.l.b.name,Math.round(r.l.km)+" km"],...(i===bi?ch.filter(lp=>lp.p).map(lp=>[lp.n,"day trip"]):[])])],
  items:[["⛽ Fuel",fuel],["🚕 Cab hire (driver included)",cab],["🛣️ Tolls and parking",toll],["🎫 Tickets",fare],["🛺 Local cabs and autos",local],["🏨 Stay",stay],["🍽️ Food",food],["🎟️ Entry fees and activities",act],["🧾 Contingency (8%)",misc]].filter(x=>x[1]>0)}}
-const getP=()=>{const q=$("lim").value.split(",");return{days:Math.max(1,+$("days").value||1),n:Math.max(1,+$("n").value||1),ret:$("ret").value==="1",bud:+$("bud").value||0,mode:$("mode").value,mil:+$("mil").value||15,fuel:+$("fuel").value||105,rate:+$("rate").value||13,tk:+$("tk").value||0,style:+$("style").value,pace:$("pace").value,int:$("int").value,mon:+$("mon").value,mh:+q[0],mk:+q[1]}};
+const getP=()=>{const q=$("lim").value.split(",");return{days:Math.max(1,+$("days").value||1),n:Math.max(1,+$("n").value||1),ret:$("ret").value==="1",bud:+$("bud").value||0,mode:$("mode").value,mil:+$("mil").value||15,fuel:+$("fuel").value||105,rate:+$("rate").value||13,tk:+$("tk").value||0,style:+$("style").value,pace:$("pace").value,int:$("int").value,mon:+$("mon").value,party:$("party").value,mh:+q[0],mk:+q[1]}};
 function pick(P){if(P.style>=0)return P.style;if(!P.bud)return 1;let b=0;for(let i=0;i<4;i++)if(plan(P,P.mode,i).total<=P.bud)b=i;return b}
+async function loadLocalPOI(){
+ if(!D||D.sample)return;
+ const q=`[out:json][timeout:20];(node(around:25000,${D.to.lat},${D.to.lon})[amenity~"fuel|restaurant|cafe|fast_food"];way(around:25000,${D.to.lat},${D.to.lon})[amenity~"fuel|restaurant|cafe|fast_food"];node(around:25000,${D.to.lat},${D.to.lon})[tourism~"hotel|hostel|guest_house|attraction|museum"];way(around:25000,${D.to.lat},${D.to.lon})[tourism~"hotel|hostel|guest_house|attraction|museum"];);out center tags;`;
+ try{
+  const j=await jget("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));
+  D.pois=(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;return{name:t.name||t.brand||"Unnamed place",kind:t.amenity||t.tourism||"place",lat,lon,dist:hav(D.to,{lat,lon}),opening:t.opening_hours||"",phone:t.phone||t["contact:phone"]||"",website:t.website||t["contact:website"]||""}}).filter(Boolean);
+ }catch(e){D.pois=[];D.poiError=true}
+}
+function poiSection(P){
+ const all=D.pois||[], group=(fn)=>all.filter(x=>fn(x.kind)).sort((a,b)=>a.dist-b.dist).slice(0,6);
+ const fuel=group(k=>k==="fuel"),stay=group(k=>["hotel","hostel","guest_house"].includes(k)),food=group(k=>["restaurant","cafe","fast_food"].includes(k)),visit=group(k=>["attraction","museum"].includes(k));
+ const card=(x)=>`<li><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+" "+D.to.name)}" target="_blank" rel="noopener">${esc(x.name)}</a> <span class="mut">· ${x.dist.toFixed(1)} km away · ${esc(x.kind.replace("_"," "))}</span>${x.opening?"<br><small>Hours: "+esc(x.opening)+"</small>":""}</li>`;
+ const list=(name,items,empty)=>`<div><b>${name}</b>${items.length?"<ul>"+items.map(card).join("")+"</ul>":'<p class="mut">'+empty+"</p>"}</div>`;
+ const profile={solo:"Prioritise well-reviewed, central stays, daylight arrivals, shared/public transport and keeping someone informed of your route.",couple:"Look for private stays, scenic dining, sunset viewpoints and a balanced pace with time reserved for unplanned stops.",family:"Prioritise family rooms, clean rest stops, shorter driving blocks, child-friendly attractions and meal breaks.",friends:"Compare per-person room and vehicle costs, book activities ahead for larger groups and keep flexible shared downtime."}[P.party];
+ return `<section class="card"><h2>Local essentials near ${esc(D.to.name)}</h2><p class="mut">Nearby OpenStreetMap listings within approximately 25 km. Listings are not proof of current stock, room availability, service quality or opening status; call ahead before relying on them.</p><div class="grid">${list("⛽ Fuel stations",fuel,"No mapped fuel stations found in this search area.")}${list("🏨 Places to stay",stay,"No mapped accommodation found in this search area.")}${list("🍽️ Food and cafés",food,"No mapped restaurants or cafés found in this search area.")}${list("📍 Attractions",visit,"No mapped attractions found in this search area.")}</div>${D.poiError?'<p class="mut">The places service was unavailable. Try again later or use the map links.</p>':""}</section><section class="card"><h2>Recommendations for your travel party</h2><p>${profile}</p><p class="mut">Recommendations are based on your selected trip type, not personal safety guarantees or verified venue ratings.</p></section>`;
+}
 function show(){
  const P=getP(),t=pick(P),r=plan(P,P.mode,t),L=T[t],G=D.G||GEN,over=P.bud?r.total-P.bud:0,rooms=Math.ceil(P.n/2);
  const hasP=D.G||D.dest.length||D.legs.some(l=>l.sm.some(s=>s.list.length)),nl=r.rs.length;
@@ -240,7 +257,7 @@ function show(){
  <section class="card"><h2>Compare transport modes</h2><div class="tw"><table><tr><th>Mode</th><th>Time on the move</th><th>Days</th><th>Transport cost</th><th>Total trip cost</th><th>Per person</th></tr>
  ${cmp.map(({m,r:x})=>`<tr class="${m===P.mode?"sel":""}"><td>${IC[m]} ${MN[m]}${x.fb?"*":""}${x.total===cheap?'<span class="tag">Cheapest</span>':""}${x.hrs===fast?'<span class="tag">Fastest</span>':""}</td><td>${hm(x.hrs)}</td><td>${x.days}</td><td>${inr(x.tr)}</td><td>${inr(x.total)}</td><td>${inr(x.total/P.n)}</td></tr>`).join("")}</table></div>
  <p class="mut">Your selected mode is highlighted. Other modes use typical rates. * Flights need over 250 km per leg, so a bus is used.</p></section>`;
- const tp=["Start long drives at 4:30 to 6:30 AM to cross cities before traffic and reach before dark.","Costs use typical Indian rates for fuel, tolls, hotels and food. Check live fares, tolls, permit rules and opening hours before you go.","Routes and halts come from OpenStreetMap. Places come from Wikipedia, ranked by how often people read about them."];
+ h+=poiSection(P);\n const tp=["Start long drives at 4:30 to 6:30 AM to cross cities before traffic and reach before dark.","Costs use typical Indian rates for fuel, tolls, hotels and food. Check live fares, tolls, permit rules and opening hours before you go.","Routes and halts come from OpenStreetMap. Places come from Wikipedia, ranked by how often people read about them."];
  if(over>0){const lo=plan(P,P.mode,0).total;tp.unshift(`You are ${inr(over)} over budget. ${lo>P.bud?`Even the Backpacker style costs ${inr(lo)}, so try fewer days, Bus or Train, or a shorter route.`:`The Backpacker style costs ${inr(lo)} and fits.`}`)}
  const ck=cmp.find(x=>x.r.total===cheap);if(ck.m!==P.mode)tp.push(`The cheapest mode for this trip is ${MN[ck.m]} at ${inr(cheap)}.`);
  h+=`<section class="card"><h2>Tips</h2>${li(tp)}<p class="np"><button type="button" onclick="window.print()">Print or save as PDF</button></p></section>`;
@@ -255,7 +272,7 @@ function sync(){const m=$("mode").value;document.querySelectorAll("[data-m]").fo
 $("go").onclick=load;
 ["from","to","via","rvia"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")load()});
 $("to").onchange=()=>{const g=guide($("to").value);if(g&&!$("via").value&&!$("rvia").value){$("via").value=g.via;$("rvia").value=g.rvia;msg(`${g.name} guide loaded: suggested route via ${g.via}, returning via ${g.rvia}. Edit or clear these if you prefer.`)}};
-$("ex").onclick=()=>{$("from").value="Hyderabad";$("to").value="Ladakh";$("via").value="Delhi, Srinagar";$("rvia").value="Manali";$("days").value=16;$("n").value=2;$("bud").value=150000;$("mon").value=7;D=SAMPLE();D.key=key();msg("Showing built-in sample data (approximate). Live lookups run when this page is opened online.");sync();show()};
+$("ex").onclick=()=>{$("from").value="Hyderabad";$("to").value="Ladakh";$("via").value="Delhi, Srinagar";$("rvia").value="Manali";$("days").value=16;$("n").value=2;$("bud").value=150000;$("mon").value=7;D=SAMPLE();D.key=key();D.pois=[];msg("Showing built-in sample data (approximate). Live lookups run when this page is opened online.");sync();show()};
 document.querySelectorAll("input,select").forEach(e=>{if(!["from","to","via","rvia"].includes(e.id))e.addEventListener("input",()=>{sync();if(D&&D.key===key())show()})});
 $("mon").innerHTML=MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");$("mon").value=new Date().getMonth()+1;
 sync();
