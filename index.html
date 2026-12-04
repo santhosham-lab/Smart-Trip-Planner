@@ -1,282 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartTrip Planner: route, time and budget</title>
-<style>
-:root{--bg:#eef2ee;--card:#fff;--ink:#14201a;--mut:#5b6b62;--br:#d5ded8;--ac:#0b6b3a;--on:#fff;--hl:#f2b705;--soft:#e3f1e8;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--card:#17211b;--ink:#e6efe9;--mut:#9bb0a3;--br:#2a3a30;--ac:#3ddc84;--on:#06210f;--hl:#f2b705;--soft:#1b3125;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1511;--card:#17211b;--ink:#e6efe9;--mut:#9bb0a3;--br:#2a3a30;--ac:#3ddc84;--on:#06210f;--hl:#f2b705;--soft:#1b3125;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header,main{max-width:1000px;margin:auto;padding:0 16px}
-header{padding-top:26px}
-h1{margin:0;font-size:28px;letter-spacing:-.5px}
-header p{margin:4px 0 12px;color:var(--mut);max-width:62ch}
-main{display:grid;gap:16px;padding-bottom:40px}
-.card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:16px}
-h2{font-size:17px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px;font-weight:600}
-input,select,button{font:inherit;color:var(--ink)}
-input,select{width:100%;padding:9px 10px;border:1px solid var(--br);border-radius:8px;background:var(--bg)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--ac);color:var(--on);font-weight:700}
-button.g{background:var(--soft);color:var(--ink);border:1px solid var(--br)}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:180px}
-.chip{display:inline-flex;gap:8px;align-items:center;background:var(--soft);border:1px solid var(--br);border-radius:99px;padding:5px 6px 5px 12px;margin:8px 6px 0 0}
-.chip button{padding:0 8px;background:none;color:var(--mut);font-size:18px;line-height:1}
-.mut{color:var(--mut)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{border:1px solid var(--br);border-radius:10px;padding:10px 12px}
-.stat b{display:block;font-size:21px;letter-spacing:-.3px}.stat span{font-size:12px;color:var(--mut)}
-.stat.big{background:var(--ac);color:var(--on);border-color:var(--ac)}.stat.big span{color:inherit;opacity:.85}
-.sign{background:var(--ac);color:var(--on);border:3px solid var(--card);outline:2px solid var(--ac);border-radius:10px;padding:14px 16px;font-size:17px;line-height:1.9}
-.sign small{background:var(--hl);color:#241c00;border-radius:5px;padding:1px 7px;margin:0 6px;font-weight:700;font-size:12px;white-space:nowrap}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 8px;border-bottom:1px solid var(--br);text-align:left;white-space:nowrap}
-td.w{white-space:normal;min-width:220px}th{color:var(--mut);font-size:12px}
-tr.sel td{background:var(--soft)}
-.tag{background:var(--hl);color:#241c00;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:4px}
-.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--ac)}
-.day{border-left:3px solid var(--ac);padding:0 0 0 12px;margin:0 0 14px}.day p{margin:3px 0}
-.ok{color:var(--ac);font-weight:700}.bad{color:#d33;font-weight:700}
-ul{margin:0;padding-left:20px}li{margin:4px 0}
-#msg{color:#d33;min-height:20px;font-size:13px;margin-top:6px}
-@media print{.np{display:none}body{background:#fff;color:#000}.card{break-inside:avoid}}
-[hidden]{display:none!important}a{color:var(--ac)}.sign a{color:inherit}#msg{color:var(--mut)}#msg.bad{color:#d33}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b19">
+  <meta name="description" content="A calm, flexible workspace for planning meaningful trips.">
+  <title>Elsewhere — your trip, thoughtfully planned</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-<h1>SmartTrip Planner</h1>
-<p>Enter where you start and your main destination, and add cities to go via if you have a route in mind. The planner reaches the destination in the fewest long driving days, then plans day trips, permits, fuel stops and a full budget in ₹.</p>
-</header>
-<main>
-<section class="card np">
-<h2>Your trip</h2>
-<div class="grid">
-<div><label for="from">Starting point</label><input id="from" placeholder="e.g. Hyderabad" autocomplete="off"></div>
-<div><label for="to">Main destination</label><input id="to" placeholder="e.g. Ladakh, Goa, Munnar" autocomplete="off"></div>
-<div><label for="via">Go via (optional, in order)</label><input id="via" placeholder="e.g. Delhi, Srinagar" autocomplete="off"></div>
-<div><label for="rvia">Return via (optional)</label><input id="rvia" placeholder="Empty = same way back" autocomplete="off"></div>
-<div><label for="ret">Trip type</label><select id="ret"><option value="1">Round trip</option><option value="0">One way</option></select></div>
-<div><label for="days">Total days</label><input id="days" type="number" min="1" max="40" value="6"></div>
-<div><label for="n">Travellers</label><input id="n" type="number" min="1" max="20" value="2"></div>
-<div><label for="party">Who is travelling?</label><select id="party"><option value="solo">Solo</option><option value="couple" selected>Couple</option><option value="family">Family</option><option value="friends">Friends / group</option></select></div>
-<div><label for="bud">Maximum budget (₹, whole trip)</label><input id="bud" type="number" min="0" step="1000" placeholder="e.g. 150000"></div>
-<div><label for="mon">Travel month</label><select id="mon"></select></div>
-</div>
-</section>
-<section class="card np">
-<h2>How you travel</h2>
-<div class="grid">
-<div><label for="mode">Mode of transport</label><select id="mode"><option value="car">Own car</option><option value="bike">Bike</option><option value="cab">Cab with driver</option><option value="bus">Bus</option><option value="train">Train</option><option value="flight">Flight</option></select></div>
-<div data-m="car bike"><label for="mil">Mileage (km per litre)</label><input id="mil" type="number" min="3" max="60" value="15"></div>
-<div data-m="car bike"><label for="fuel">Fuel price (₹ per litre)</label><input id="fuel" type="number" min="50" max="200" value="105"></div>
-<div data-m="cab"><label for="rate">Cab rate (₹ per km)</label><input id="rate" type="number" min="5" max="60" value="13"></div>
-<div data-m="bus train flight"><label for="tk">Ticket price per person, one way (₹)</label><input id="tk" type="number" min="0" placeholder="Empty = estimate"></div>
-<div><label for="lim">Longest driving day</label><select id="lim"><option value="16,1000">Maximum: 16 h or 1,000 km</option><option value="13,800">Long: 13 h or 800 km</option><option value="10,600">Comfortable: 10 h or 600 km</option></select></div>
-<div><label for="style">Travel style</label><select id="style"><option value="-1">Auto: best that fits my budget</option><option value="0">Backpacker</option><option value="1">Standard</option><option value="2">Comfort</option><option value="3">Luxury</option></select></div>
-<div><label for="pace">Sightseeing pace</label><select id="pace"><option value="r">Relaxed</option><option value="b" selected>Balanced</option><option value="p">Packed</option></select></div>
-<div><label for="int">Interests</label><select id="int"><option value="any">A bit of everything</option><option value="heritage">Heritage and culture</option><option value="nature">Nature and outdoors</option><option value="spiritual">Spiritual</option></select></div>
-</div>
-<div class="row" style="margin-top:14px"><button id="go" type="button">Plan my trip</button><button id="ex" type="button" class="g">Try the example</button></div>
-<div id="msg" role="status"></div>
-</section>
-<div id="out"><div class="card mut">Enter a starting point and destination, then choose Plan my trip.</div></div>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"m"};
-const tm=h=>{h=((h%24)+24)%24;let H=Math.floor(h),m=Math.round((h-H)*60);if(m===60){H++;m=0}H%=24;return ((H%12)||12)+":"+String(m).padStart(2,"0")+(H<12?" AM":" PM")};
-const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const jget=async u=>{const r=await fetch(u);if(!r.ok)throw Error("HTTP "+r.status);return r.json()};
-const msg=(t,bad)=>{$("msg").textContent=t;$("msg").className=bad?"bad":""};
-const key=()=>["from","to","via","rvia"].map(i=>$(i).value.trim().toLowerCase()).join("|");
-const IC={car:"🚗",bike:"🏍️",cab:"🚕",bus:"🚌",train:"🚆",flight:"✈️"},MN={car:"Own car",bike:"Bike",cab:"Cab",bus:"Bus",train:"Train",flight:"Flight"};
-const T=[{n:"Backpacker",stay:900,food:350,act:150,loc:300,b:1.1,t:.55,f:1},{n:"Standard",stay:2200,food:700,act:350,loc:500,b:1.5,t:1,f:1.1},{n:"Comfort",stay:4500,food:1200,act:700,loc:800,b:2,t:1.7,f:1.5},{n:"Luxury",stay:9000,food:2200,act:1400,loc:1500,b:2.8,t:2.5,f:2.4}];
-const PACE={r:{h:6,p:2,s:1,dep:7},b:{h:8,p:3,s:1,dep:6},p:{h:10,p:4,s:2,dep:6}},SL=[9.5,11.5,15,17];
-const BAD=/school|college|universit|institut|hospital|railway|station|airport|stadium|constituen|assembly|mandal|taluk|district|tehsil|census|police|prison|bank|limited|junction|airline|cinema|mall|hotel|panchayat|highway/i;
-const KW={any:/fort|palace|temple|museum|monument|tomb|mosque|church|cathedral|ruin|heritage|cave|stepwell|mahal|haveli|shrine|lake|waterfall|falls|national park|sanctuary|wildlife|beach|hill|valley|dam|garden|peak|island|viewpoint|zoo|backwater|monastery|gurdwara|ashram|memorial|bazaar|park/i,
-heritage:/fort|palace|temple|museum|monument|tomb|mosque|church|cathedral|ruin|heritage|cave|stepwell|mahal|haveli|memorial|historic|archaeolog/i,
-nature:/lake|waterfall|falls|national park|sanctuary|wildlife|beach|hill|valley|dam|garden|peak|island|viewpoint|zoo|backwater|forest|reserve|park/i,
-spiritual:/temple|mosque|church|cathedral|shrine|gurdwara|monastery|ashram|dargah|basilica|math\b/i};
-let D=null,nt=0;
-/* live lookups: OpenStreetMap Nominatim (places), OSRM (road route), Wikipedia (sights) */
-async function geo(q){const a=await jget(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=${encodeURIComponent(q)}`);
- if(!a.length)throw Error(`Couldn’t find “${q}”. Try adding the state or country.`);const x=a[0];return{name:esc(x.name||x.display_name.split(",")[0]),lat:+x.lat,lon:+x.lon}}
-async function rt(a,b){try{const j=await jget(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);const r=j.routes[0];return{km:r.distance/1000,dur:r.duration/3600,coords:r.geometry.coordinates,ok:1}}
- catch(e){const km=hav(a,b)*1.3;return{km,dur:km/70,coords:[[a.lon,a.lat],[b.lon,b.lat]],ok:0}}}
-async function near(p){try{const j=await jget(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}%7C${p.lon}&ggsradius=10000&ggslimit=50&prop=coordinates%7Cdescription%7Cpageviews&colimit=50&desclimit=50&pvipdays=30`);
- return Object.values((j.query||{}).pages||{}).filter(x=>x.coordinates).map(x=>({t:esc(x.title),lat:x.coordinates[0].lat,lon:x.coordinates[0].lon,v:Object.values(x.pageviews||{}).reduce((s,n)=>s+(n||0),0),d:esc(x.description||"")}))}catch(e){return[]}}
-function along(c,f){const p=c.map(x=>({lat:x[1],lon:x[0]})),cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+hav(p[i-1],p[i]));
- const t=cum[cum.length-1]*f;let i=1;while(i<cum.length-1&&cum[i]<t)i++;const s=Math.min(1,Math.max(0,(t-cum[i-1])/((cum[i]-cum[i-1])||1)));
- return{lat:p[i-1].lat+(p[i].lat-p[i-1].lat)*s,lon:p[i-1].lon+(p[i].lon-p[i-1].lon)*s}}
-const MON=[...Array(12)].map((_,i)=>new Date(2000,i).toLocaleString("en",{month:"long"}));
-const GEN={docs:["Government photo ID for every traveller (Aadhaar, passport or voter ID), plus photocopies","For your own vehicle: driving licence, RC, valid insurance and PUC certificate","Hotel and ticket bookings saved offline, and some cash for places where UPI fails"],permit:["Check state entry taxes, permits and restricted areas for your route before you leave."],fuel:["Refill at half a tank on highways and before any remote stretch.","Look up pumps along the route in a maps app before long stretches."]};
-const PK=[{re:/ladakh|\bleh\b|nubra|pangong|kargil|zanskar|khardung/i,name:"Ladakh",base:"Leh",via:"Delhi, Srinagar",rvia:"Manali",
-co:{delhi:[28.614,77.209],srinagar:[34.084,74.797],leh:[34.153,77.577],manali:[32.24,77.189]},
-loops:[
-{n:"Rest and acclimatise in Leh",d:1,km:0,x:["Rest day for acclimatisation. Short walks only: Leh market, Leh Palace and Shanti Stupa at sunset. Drink plenty of water and avoid alcohol."]},
-{n:"Leh east: monasteries",d:1,km:70,x:["Thiksey Monastery, Shey Palace and Hemis Monastery along the Indus valley road, with Stok Palace on the way back."]},
-{n:"Nubra Valley",d:2,km:300,p:1,x:["Leh → Khardung La (5,359 m) → Diskit. See Diskit Monastery and the Maitreya Buddha. Stay in Diskit or Hunder.","Hunder sand dunes and double-humped camels, then back over Khardung La to Leh."]},
-{n:"Pangong Lake",d:2,km:330,p:1,x:["Leh → Thiksey → Chang La (5,360 m) → Pangong Tso, about 5 to 6 hours. Sunset at the lake. Stay at Spangmik or Merak.","Sunrise at the lake, then return to Leh via Chang La."]},
-{n:"Hanle and Umling La",d:3,km:560,p:1,x:["Leh → Upshi → Chumathang → Mahe → Hanle, about 8 to 9 hours. Stay in Hanle.","Hanle Monastery and a dark-sky evening for stargazing. Going beyond Hanle towards Umling La is restricted, so ask locally what is allowed.","Return to Leh via Loma and Chumathang hot springs."]},
-{n:"Leh west: Magnetic Hill and Sangam",d:1,km:90,x:["Hall of Fame, Gurudwara Pathar Sahib, Magnetic Hill and the Indus–Zanskar Sangam."]},
-{n:"Tso Moriri",d:2,km:440,p:1,x:["Leh → Chumathang hot springs → Tso Moriri, about 7 to 8 hours. Stay at Korzok.","Morning by the lake, then back to Leh."]}],
-ln:{"delhi>srinagar":"Long day via Jammu and the Banihal tunnel. Check the highway status for landslides the evening before, and leave very early.","srinagar>leh":"Leave by 5 AM because Zoji La (3,528 m) has timed one-way traffic. Highlights: Sonamarg, Drass (Kargil War Memorial), Kargil, Lamayuru and Magnetic Hill. Entering Leh from this side helps acclimatisation.","leh>manali":"Leave by 4:30 AM. Passes: Taglang La (5,328 m), Lachulung La and Baralacha La. Many people split this drive with a night at Sarchu or Jispa. Fill up at Tandi."},
-vn:{srinagar:"Evening: shikara ride on Dal Lake and a walk on Boulevard Road. Sort out cash and a postpaid SIM here.",delhi:"Rest, refuel, and check tyres, brakes and the spare before the mountains.",manali:"Rest and a walk on Mall Road. Fill the tank before the next long drive."},
-docs:["Print the Ladakh environment fee receipt from lahdclehpermit.in. Checkposts on the Nubra, Pangong and Tso Moriri roads may ask for it.","Keep your ID, vehicle papers and permit printouts together in one folder. Mobile network is patchy, so printed copies help."],
-permit:["Nubra, Pangong, Tso Moriri and Hanle are border-area destinations. Permit rules have changed in recent years and sources disagree on whether a separate Inner Line Permit is still needed for Indian citizens, so confirm on lahdclehpermit.in before you travel.","You don’t need a permit to drive the Srinagar–Leh or Manali–Leh roads, but the environment fee still applies.","Umling La: access is restricted and many sources say civilians are not allowed. Treat it as unconfirmed and ask the Leh tourism office."],
-fuel:["Srinagar–Leh: pumps at Ganderbal, Kangan, Sonamarg, Kargil and Khalsi. Fill up at each, because the stretch from Sonamarg to Kargil is long and pumps can run dry.","Manali–Leh: the last reliable pump is Tandi, about 110 km from Manali. The next is Karu, near Leh, so plan for roughly 320 to 345 km on one tank. Carry a spare can if your tank range is under 400 km.","Leh has a couple of pumps, and Karu has one on the Pangong and Manali roads. There is no pump at Pangong Lake or Tso Moriri, so start every day trip with a full tank.","Mechanics are scarce between Leh and Manali. Service the vehicle and check the spare tyre before you leave home."],
-health:["Altitude sickness is the main risk above 3,000 m. Keep the rest day in Leh, drink plenty of water, climb slowly, and carry a pulse oximeter. Ask your doctor about preventive medicine.","Pack warm layers, sunscreen and sunglasses. Nights are cold even in summer.","Postpaid SIMs usually work in Jammu and Kashmir and Ladakh, but prepaid SIMs from other states often do not."],
-season:[["Srinagar–Leh road",4,12],["Manali–Leh road",6,9],["Nubra and Pangong roads",4,11],["Tso Moriri and Hanle",5,10]]}];
-const guide=t=>PK.find(g=>g.re.test(t));
-async function load(){
- const f=$("from").value.trim(),t=$("to").value.trim();if(!f||!t){msg("Enter both a starting point and a destination.",1);return}
- const G=guide(t),lc=s=>s.toLowerCase(),sp=s=>s.split(",").map(x=>x.trim()).filter(Boolean),bn=G?G.base:t;
- const ok=x=>lc(x)!==lc(f)&&lc(x)!==lc(bn),vo=sp($("via").value).filter(ok),rv=sp($("rvia").value).filter(ok);
- const out=[f,...vo,bn],back=rv.length?[bn,...rv,f]:[...out].reverse();
- $("go").disabled=true;
- try{const C={};let first=1;
-  for(const n of new Set([...out,...back])){const k=G&&G.co[lc(n)];
-   if(k)C[n]={name:esc(n[0].toUpperCase()+n.slice(1)),lat:k[0],lon:k[1]};
-   else{if(!first)await sleep(1100);first=0;msg(`Finding ${n}…`);C[n]=await geo(n)}}
-  msg("Getting road routes…");
-  const defs=[...out.slice(1).map((b,i)=>({a:C[out[i]],b:C[b],out:1,rev:0})),...back.slice(1).map((b,i)=>({a:C[back[i]],b:C[b],out:0,rev:!rv.length}))];
-  const legs=(await Promise.all(defs.map(d=>rt(d.a,d.b)))).map((r,i)=>({...defs[i],...r,sm:[]}));
-  msg("Looking up places worth visiting…");
-  const pts=[];legs.forEach((l,i)=>{if(l.rev)return;const ns=Math.min(3,Math.max(1,Math.round(l.km/150)));for(let j=0;j<ns;j++)pts.push({i,km:(j+.5)/ns*l.km,...along(l.coords,(j+.5)/ns)})});
-  const b=C[bn],res=await Promise.all([...pts.map(near),...[[0,0],[.16,0],[-.16,0],[0,.16],[0,-.16]].map(o=>near({lat:b.lat+o[0],lon:b.lon+o[1]}))]);
-  pts.forEach((p,k)=>legs[p.i].sm.push({km:p.km,list:res[k]}));
-  const seen=new Set(),dest=[];res.slice(pts.length).flat().forEach(p=>{if(!seen.has(p.t)){seen.add(p.t);p.dd=hav(p,b);dest.push(p)}});
-  D={key:key(),G,from:C[f],to:b,legs,dest,pois:[]};
-  msg(legs.every(l=>l.ok)?"":"Road routing was unavailable for some legs, so those distances are estimated from the straight line.",1);await loadLocalPOI();show()}
- catch(e){msg(/^Couldn/.test(e.message)?e.message:`Couldn’t reach the map services (${e.message}). Inside Claude’s preview these lookups are blocked. Open the page from GitHub Pages or from your computer, or try the example.`,1)}
- $("go").disabled=false}
-const SAMPLE=()=>{const G=guide("Ladakh"),C=n=>{const k=G.co[n.toLowerCase()];return{name:n,lat:k[0],lon:k[1]}},H={name:"Hyderabad",lat:17.385,lon:78.487},
- L=(a,b,km,dur,o,rev)=>({a,b,km,dur,out:o,rev,ok:1,sm:[],coords:[[a.lon,a.lat],[b.lon,b.lat]]}),de=C("Delhi"),sr=C("Srinagar"),le=C("Leh"),ma=C("Manali");
- return{key:"",sample:1,G,from:H,to:le,dest:[],legs:[L(H,de,1580,25,1),L(de,sr,820,16,1),L(sr,le,420,9.5,1),L(le,ma,430,11,0),L(ma,H,2080,34,0)]}};
-const sc=(p,P)=>{const s=p.t+" "+p.d;if(BAD.test(s))return -1;let x=Math.log10(1+p.v)*2;if(KW.any.test(s))x+=2;if(P.int!=="any"&&KW[P.int].test(s))x+=3;if(/village|town|city|locality|suburb/i.test(p.d)&&!KW.any.test(s))x-=3;return x};
-const same=p=>[D.from.name,D.to.name].some(n=>n.toLowerCase()===p.t.toLowerCase());
-const rank=(l,P)=>{const seen=new Set();return l.filter(p=>!same(p)&&!seen.has(p.t)&&seen.add(p.t)).map(p=>({...p,s:sc(p,P)})).filter(p=>p.s>0).sort((a,b)=>b.s-a.s)};
-const lk=p=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.t)}" target="_blank" rel="noopener">${p.t}</a>`;
-function plan(P,mode,tier){
- const L=T[tier],n=P.n,A=PACE[P.pace],v4=Math.ceil(n/4),G=D.G||GEN,lc=s=>s.toLowerCase(),legs=D.legs.filter(l=>P.ret||l.out),rd=mode==="car"||mode==="bike"||mode==="cab";
- const mil=mode===P.mode?P.mil:mode==="car"?15:40,rate=mode===P.mode?P.rate:13,outKm=legs.filter(l=>l.out).reduce((s,l)=>s+l.km,0);
- const rs=legs.map(l=>{const air=hav(l.a,l.b);let m=mode;if(m==="flight"&&air<250)m="bus";const road=m==="car"||m==="bike"||m==="cab";
-  const hrs=m==="bike"?l.dur*1.55:road?l.dur*1.2:m==="bus"?l.dur*1.35+.5:m==="train"?l.km*1.1/58+1:air/750+3;
-  const dd=Math.max(1,Math.ceil(Math.max(hrs/(road?P.mh:16),road?l.km/P.mk:0)));return{l,m,road,hrs,dd,air,seg:hrs/dd}});
- const Dd=rs.reduce((s,r)=>s+r.dd,0),short=P.days-Dd<1,S=Math.max(1,P.days-Dd),days=Dd+S,nights=days-1,bi=rs.map(r=>r.l.out).lastIndexOf(1);
- const ch=[],sk=[];let rem=S;(G.loops||[]).forEach(lp=>{if(lp.d<=rem){ch.push(lp);rem-=lp.d}else sk.push(lp)});
- const top=rank(D.dest,P).slice(0,rem*A.p),left=top.slice(),groups=[];
- while(left.length){const g=[left.shift()];while(g.length<A.p&&left.length){const q=g[g.length-1];let bi2=0,bd=1e9;left.forEach((p,i)=>{const d=hav(q,p);if(d<bd){bd=d;bi2=i}});g.push(left.splice(bi2,1)[0])}groups.push(g)}
- const used=new Set(),Dy=[];let dn=0;
- const halt=(l,k,dd)=>{const q=along(l.coords,k/dd);return`Overnight halt <span class="halt" data-lat="${q.lat.toFixed(3)}" data-lon="${q.lon.toFixed(3)}">at about ${Math.round(k/dd*l.km)} km from ${l.a.name}</span>`};
- rs.forEach((r,i)=>{const{l,m,road,dd,seg}=r;
-  for(let d=0;d<dd;d++){const fin=d===dd-1,st=road?Math.max(4.5,Math.min(6.5,19.5-seg)):7,x=[];let stops=[];
-   if(road&&l.sm.length&&seg+1.25<=P.mh){const a=d/dd*l.km-1,b=(d+1)/dd*l.km+1;
-    stops=rank(l.sm.filter(s=>s.km>=a&&s.km<=b).flatMap(s=>s.list.map(p=>({...p,km:s.km}))),P).filter(p=>!used.has(p.t)&&hav(p,D.from)>12&&hav(p,D.to)>12).slice(0,A.s);stops.forEach(p=>used.add(p.t))}
-   const arr=st+seg+stops.length*1.25,tip=G.ln&&G.ln[lc(l.a.name)+">"+lc(l.b.name)];
-   x.push(`${IC[m]} ${d?"Continue":"Leave "+l.a.name} at ${tm(st)}. `+(road?`Drive about ${hm(seg)}${fin?" to "+l.b.name:" towards the next halt"}, with a break every 2 to 3 hours.`:`${MN[m]} to ${l.b.name}: about ${hm(seg)}${m==="flight"?" door to door":""}. Book tickets early.`));
-   if(tip&&!d)x.push("💡 "+tip);
-   stops.forEach(p=>x.push(`📸 Stop: ${lk(p)}${p.d?", "+p.d:""} (about 1 hour)`));
-   if(road)x.push(`⏱️ Expect to arrive around ${tm(arr)}.${arr>21?" That is a very long day. Add a halt if you can.":""}`);
-   x.push(fin?(i===bi?`📍 Check in at ${l.b.name}, rest and take a short walk.`:i===rs.length-1?`🏁 Back home in ${l.b.name}.`:`🛏️ Overnight in ${l.b.name}. ${(G.vn&&G.vn[lc(l.b.name)])||""}`):`🛏️ ${halt(l,d+1,dd)}.`);
-   Dy.push({t:`Day ${++dn}: ${fin?l.a.name+" → "+l.b.name:"On the road to "+l.b.name}`,x})}
-  if(i===bi){
-   ch.forEach(lp=>lp.x.forEach((tx,j)=>{const e=[tx];if(lp.p&&!j)e.push("🪪 Needs the environment fee receipt or permit. See Documents and permits.");if(j===lp.x.length-1&&lp.km)e.push(`🧭 About ${lp.km} km round trip from ${l.b.name}. Start with a full tank.`);Dy.push({t:`Day ${++dn}: ${lp.n}${lp.x.length>1?` (day ${j+1})`:""}`,x:e})}));
-   for(let q=0;q<rem;q++){const g=groups[q]||[],x=[];
-    g.forEach((p,j)=>{x.push(`⏰ ${tm(SL[j])} ${lk(p)}${p.dd>12?` (day trip, ${Math.round(p.dd)} km away)`:""}${p.d?": "+p.d:""}`);if(j===1||(j===0&&g.length===1))x.push(`🍽️ ${tm(13.5)} Lunch break: try the local speciality.`)});
-    if(!g.length)x.push("🌿 Free day: local markets, a café stop and rest. No more well-known places were found nearby.");
-    Dy.push({t:`Day ${++dn}: Exploring ${l.b.name}`,x})}
-   Dy[Dy.length-1].x.push(P.ret?"🧳 Pack up. Tomorrow you start the journey back.":"🏁 Trip ends. Check out.")}});
- const loopKm=ch.reduce((s,lp)=>s+lp.km,0),far=top.filter(p=>p.dd>12).reduce((s,p)=>s+2.6*p.dd,0),loc=loopKm+rem*35+far;
- let fuel=0,cab=0,toll=0,fare=0,local=0;
- rs.forEach(({l,m,air})=>{if(m==="car"||m==="bike"){const v=m==="car"?v4:Math.ceil(n/2);fuel+=l.km/mil*P.fuel*v;if(m==="car")toll+=l.km*1.1*v}
-  else if(m==="cab"){cab+=l.km*rate*v4;toll+=l.km*1.1*v4}
-  else fare+=(mode===P.mode&&P.tk?P.tk*l.km/outKm:m==="bus"?Math.max(150,l.km*L.b):m==="train"?Math.max(100,l.km*L.t):(2300+3.6*air)*L.f)*n});
- if(rd){const v=mode==="bike"?Math.ceil(n/2):v4;if(mode==="cab"){cab+=(loc*rate+nights*400)*v4;toll+=days*100*v4}else{fuel+=loc/mil*P.fuel*v;toll+=days*(mode==="bike"?50:100)*v}}
- else local=L.loc*v4*days+loopKm*28*v4;
- const stay=nights*Math.ceil(n/2)*L.stay,food=days*n*L.food,act=days*n*L.act,sub=fuel+cab+toll+fare+local+stay+food+act,misc=sub*.08;
- return{rs,short,days,nights,Dy,sk,km:rs.reduce((s,r)=>s+r.l.km,0),hrs:rs.reduce((s,r)=>s+r.hrs,0),fb:rs.some(r=>r.m!==mode),tr:fuel+cab+toll+fare+local,total:sub+misc,
- warn:(G.season||[]).filter(s=>P.mon<s[1]||P.mon>s[2]).map(s=>`⚠️ ${s[0]} may be closed or risky in ${MON[P.mon-1]}.`),
- chain:[[D.from.name,""],...rs.flatMap((r,i)=>[[r.l.b.name,Math.round(r.l.km)+" km"],...(i===bi?ch.filter(lp=>lp.p).map(lp=>[lp.n,"day trip"]):[])])],
- items:[["⛽ Fuel",fuel],["🚕 Cab hire (driver included)",cab],["🛣️ Tolls and parking",toll],["🎫 Tickets",fare],["🛺 Local cabs and autos",local],["🏨 Stay",stay],["🍽️ Food",food],["🎟️ Entry fees and activities",act],["🧾 Contingency (8%)",misc]].filter(x=>x[1]>0)}}
-const getP=()=>{const q=$("lim").value.split(",");return{days:Math.max(1,+$("days").value||1),n:Math.max(1,+$("n").value||1),ret:$("ret").value==="1",bud:+$("bud").value||0,mode:$("mode").value,mil:+$("mil").value||15,fuel:+$("fuel").value||105,rate:+$("rate").value||13,tk:+$("tk").value||0,style:+$("style").value,pace:$("pace").value,int:$("int").value,mon:+$("mon").value,party:$("party").value,mh:+q[0],mk:+q[1]}};
-function pick(P){if(P.style>=0)return P.style;if(!P.bud)return 1;let b=0;for(let i=0;i<4;i++)if(plan(P,P.mode,i).total<=P.bud)b=i;return b}
-async function loadLocalPOI(){
- if(!D||D.sample)return;
- const q=`[out:json][timeout:20];(node(around:25000,${D.to.lat},${D.to.lon})[amenity~"fuel|restaurant|cafe|fast_food"];way(around:25000,${D.to.lat},${D.to.lon})[amenity~"fuel|restaurant|cafe|fast_food"];node(around:25000,${D.to.lat},${D.to.lon})[tourism~"hotel|hostel|guest_house|attraction|museum"];way(around:25000,${D.to.lat},${D.to.lon})[tourism~"hotel|hostel|guest_house|attraction|museum"];);out center tags;`;
- try{
-  const j=await jget("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));
-  D.pois=(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;return{name:t.name||t.brand||"Unnamed place",kind:t.amenity||t.tourism||"place",lat,lon,dist:hav(D.to,{lat,lon}),opening:t.opening_hours||"",phone:t.phone||t["contact:phone"]||"",website:t.website||t["contact:website"]||""}}).filter(Boolean);
- }catch(e){D.pois=[];D.poiError=true}
-}
-function poiSection(P){
- const all=D.pois||[], group=(fn)=>all.filter(x=>fn(x.kind)).sort((a,b)=>a.dist-b.dist).slice(0,6);
- const fuel=group(k=>k==="fuel"),stay=group(k=>["hotel","hostel","guest_house"].includes(k)),food=group(k=>["restaurant","cafe","fast_food"].includes(k)),visit=group(k=>["attraction","museum"].includes(k));
- const card=(x)=>`<li><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+" "+D.to.name)}" target="_blank" rel="noopener">${esc(x.name)}</a> <span class="mut">· ${x.dist.toFixed(1)} km away · ${esc(x.kind.replace("_"," "))}</span>${x.opening?"<br><small>Hours: "+esc(x.opening)+"</small>":""}</li>`;
- const list=(name,items,empty)=>`<div><b>${name}</b>${items.length?"<ul>"+items.map(card).join("")+"</ul>":'<p class="mut">'+empty+"</p>"}</div>`;
- const profile={solo:"Prioritise well-reviewed, central stays, daylight arrivals, shared/public transport and keeping someone informed of your route.",couple:"Look for private stays, scenic dining, sunset viewpoints and a balanced pace with time reserved for unplanned stops.",family:"Prioritise family rooms, clean rest stops, shorter driving blocks, child-friendly attractions and meal breaks.",friends:"Compare per-person room and vehicle costs, book activities ahead for larger groups and keep flexible shared downtime."}[P.party];
- return `<section class="card"><h2>Local essentials near ${esc(D.to.name)}</h2><p class="mut">Nearby OpenStreetMap listings within approximately 25 km. Listings are not proof of current stock, room availability, service quality or opening status; call ahead before relying on them.</p><div class="grid">${list("⛽ Fuel stations",fuel,"No mapped fuel stations found in this search area.")}${list("🏨 Places to stay",stay,"No mapped accommodation found in this search area.")}${list("🍽️ Food and cafés",food,"No mapped restaurants or cafés found in this search area.")}${list("📍 Attractions",visit,"No mapped attractions found in this search area.")}</div>${D.poiError?'<p class="mut">The places service was unavailable. Try again later or use the map links.</p>':""}</section><section class="card"><h2>Recommendations for your travel party</h2><p>${profile}</p><p class="mut">Recommendations are based on your selected trip type, not personal safety guarantees or verified venue ratings.</p></section>`;
-}
-function show(){
- const P=getP(),t=pick(P),r=plan(P,P.mode,t),L=T[t],G=D.G||GEN,over=P.bud?r.total-P.bud:0,rooms=Math.ceil(P.n/2);
- const hasP=D.G||D.dest.length||D.legs.some(l=>l.sm.some(s=>s.list.length)),nl=r.rs.length;
- const cmp=Object.keys(MN).map(m=>({m,r:plan(P,m,t)})),cheap=Math.min(...cmp.map(x=>x.r.total)),fast=Math.min(...cmp.map(x=>x.r.hrs));
- const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
- let h=`<section class="card"><h2>${D.from.name} → ${D.to.name}${nl>(P.ret?2:1)?" (multi-stop circuit)":""}</h2><div class="stats">
- <div class="stat big"><b>${inr(r.total)}</b><span>Total trip cost</span></div>
- <div class="stat"><b>${inr(r.total/P.n)}</b><span>Per person</span></div>
- <div class="stat"><b>${Math.round(r.km).toLocaleString("en-IN")} km</b><span>Between stops, whole trip</span></div>
- <div class="stat"><b>${hm(r.hrs)}</b><span>Time on the move</span></div>
- <div class="stat"><b>${r.days} days</b><span>${r.nights} nights, ${rooms} room${rooms>1?"s":""}</span></div>
- ${P.bud?`<div class="stat"><b class="${over>0?"bad":"ok"}">${inr(Math.abs(over))}</b><span>${over>0?"over":"under"} your budget</span></div>`:""}</div>
- <p>Style: <b>${L.n}</b>${P.style<0?` (picked automatically${P.bud?", the best that fits your budget":""})`:""}. Pace: <b>${{r:"Relaxed",b:"Balanced",p:"Packed"}[P.pace]}</b>.</p>
- ${r.short?`<p class="bad">Your ${P.days} days are too few for the travel alone. The plan uses ${r.days} days.</p>`:""}
- ${r.sk.length?`<p class="bad">Not enough days for: ${r.sk.map(l=>`${l.n} (${l.d} day${l.d>1?"s":""})`).join(", ")}. Add ${Math.min(...r.sk.map(l=>l.d))} or more days to fit them.</p>`:""}
- ${r.warn.map(w=>`<p class="bad">${w}</p>`).join("")}
- ${r.fb?'<p class="bad">Flights aren’t practical under 250 km, so a bus was used for short legs.</p>':""}
- ${hasP?"":'<p class="bad">No places could be loaded, so this plan has the route and budget only.</p>'}</section>
- <section class="card"><h2>Route and day trips</h2><div class="sign">${r.chain.map(([n,k],i)=>(i?`<small>${k}</small>`:"")+`<b>${n}</b>`).join(" ")}</div>
- <p class="mut">Each leg is planned as the fewest long driving days your limit allows, then the remaining days go to exploring. <a href="https://www.google.com/maps/dir/${[...r.rs.map(x=>x.l.a.name),r.rs[nl-1].l.b.name].map(encodeURIComponent).join("/")}" target="_blank" rel="noopener">Open the route in Google Maps</a></p></section>
- <section class="card"><h2>Day-by-day plan</h2>${r.Dy.map(d=>`<div class="day"><b>${d.t}</b>${d.x.map(x=>`<p>${x}</p>`).join("")}</div>`).join("")}</section>
- <section class="card"><h2>Documents and permits</h2>${li([...GEN.docs,...(G.docs||[]),...(G.permit||GEN.permit)])}</section>
- <section class="card"><h2>Fuel, health and road conditions</h2>${li([...(G.fuel||GEN.fuel),...(G.health||[])])}${G.season?`<p class="mut">Approximate open months: ${G.season.map(s=>`${s[0]}, ${MON[s[1]-1].slice(0,3)} to ${MON[s[2]-1].slice(0,3)}`).join("; ")}. Check road status before each pass.</p>`:""}</section>
- <section class="card"><h2>Budget breakdown</h2><div class="tw"><table><tr><th>Item</th><th>Amount</th><th>Share</th><th></th></tr>
- ${r.items.map(([k,v])=>`<tr><td>${k}</td><td>${inr(v)}</td><td>${Math.round(v/r.total*100)}%</td><td><div class="bar"><i style="width:${v/r.total*100}%"></i></div></td></tr>`).join("")}
- <tr><td><b>Total</b></td><td><b>${inr(r.total)}</b></td><td></td><td></td></tr></table></div>
- <p class="mut">Stay assumes ${rooms} double-occupancy room${rooms>1?"s":""} at ${inr(L.stay)} per night. Food is ${inr(L.food)} per person per day.</p></section>
- <section class="card"><h2>Compare transport modes</h2><div class="tw"><table><tr><th>Mode</th><th>Time on the move</th><th>Days</th><th>Transport cost</th><th>Total trip cost</th><th>Per person</th></tr>
- ${cmp.map(({m,r:x})=>`<tr class="${m===P.mode?"sel":""}"><td>${IC[m]} ${MN[m]}${x.fb?"*":""}${x.total===cheap?'<span class="tag">Cheapest</span>':""}${x.hrs===fast?'<span class="tag">Fastest</span>':""}</td><td>${hm(x.hrs)}</td><td>${x.days}</td><td>${inr(x.tr)}</td><td>${inr(x.total)}</td><td>${inr(x.total/P.n)}</td></tr>`).join("")}</table></div>
- <p class="mut">Your selected mode is highlighted. Other modes use typical rates. * Flights need over 250 km per leg, so a bus is used.</p></section>`;
- h+=poiSection(P);
- const tp=["Start long drives at 4:30 to 6:30 AM to cross cities before traffic and reach before dark.","Costs use typical Indian rates for fuel, tolls, hotels and food. Check live fares, tolls, permit rules and opening hours before you go.","Routes and halts come from OpenStreetMap. Places come from Wikipedia, ranked by how often people read about them."];
- if(over>0){const lo=plan(P,P.mode,0).total;tp.unshift(`You are ${inr(over)} over budget. ${lo>P.bud?`Even the Backpacker style costs ${inr(lo)}, so try fewer days, Bus or Train, or a shorter route.`:`The Backpacker style costs ${inr(lo)} and fits.`}`)}
- const ck=cmp.find(x=>x.r.total===cheap);if(ck.m!==P.mode)tp.push(`The cheapest mode for this trip is ${MN[ck.m]} at ${inr(cheap)}.`);
- h+=`<section class="card"><h2>Tips</h2>${li(tp)}<p class="np"><button type="button" onclick="window.print()">Print or save as PDF</button></p></section>`;
- $("out").innerHTML=h;nameHalts()}
-const HC={};
-async function nameHalts(){const k0=++nt;if(D.sample)return;
- for(const el of document.querySelectorAll(".halt")){const k=el.dataset.lat+","+el.dataset.lon;
-  if(HC[k]===undefined){try{await sleep(1100);if(k0!==nt)return;const a=(await jget(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${el.dataset.lat}&lon=${el.dataset.lon}`)).address||{};HC[k]=esc(a.city||a.town||a.village||a.county||a.state_district||a.state||"")}catch(e){HC[k]=""}}
-  if(HC[k]&&el.isConnected)el.textContent="near "+HC[k]}}
-function sync(){const m=$("mode").value;document.querySelectorAll("[data-m]").forEach(e=>e.hidden=!e.dataset.m.split(" ").includes(m));
- if(m==="bike"&&$("mil").value==15)$("mil").value=40;if(m==="car"&&$("mil").value==40)$("mil").value=15}
-$("go").onclick=load;
-["from","to","via","rvia"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter")load()});
-$("to").onchange=()=>{const g=guide($("to").value);if(g&&!$("via").value&&!$("rvia").value){$("via").value=g.via;$("rvia").value=g.rvia;msg(`${g.name} guide loaded: suggested route via ${g.via}, returning via ${g.rvia}. Edit or clear these if you prefer.`)}};
-$("ex").onclick=()=>{$("from").value="Hyderabad";$("to").value="Ladakh";$("via").value="Delhi, Srinagar";$("rvia").value="Manali";$("days").value=16;$("n").value=2;$("bud").value=150000;$("mon").value=7;D=SAMPLE();D.key=key();D.pois=[];msg("Showing built-in sample data (approximate). Live lookups run when this page is opened online.");sync();show()};
-document.querySelectorAll("input,select").forEach(e=>{if(!["from","to","via","rvia"].includes(e.id))e.addEventListener("input",()=>{sync();if(D&&D.key===key())show()})});
-$("mon").innerHTML=MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");$("mon").value=new Date().getMonth()+1;
-sync();
-</script>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Elsewhere home"><span class="brand-mark">e</span><span>elsewhere<span class="brand-period">.</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="side-link active" data-view="overview"><span class="side-icon">◫</span> My trips</button>
+      <button class="side-link" data-view="planner"><span class="side-icon">✳</span> Trip studio</button>
+      <button class="side-link" data-view="checklist"><span class="side-icon">☷</span> Checklists</button>
+      <div class="sidebar-bottom">
+        <div class="side-label">YOUR SPACE</div>
+        <div class="profile-card"><div class="avatar">Y</div><div><strong>Your travel space</strong><small>Personal workspace</small></div><span class="more">···</span></div>
+        <p class="sidebar-note">A little more intention. A lot more adventure.</p>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb-current">My trips</strong></div>
+        <div class="top-actions"><span class="save-state" id="save-state">All changes saved</span><button class="avatar avatar-small" aria-label="Profile">Y</button></div>
+      </header>
+
+      <section class="view active-view" id="overview-view">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR NEXT CHAPTER</div><h1>Somewhere<br><em>worth going.</em></h1><p class="intro">Make a little space for the places you haven't been yet.</p></div>
+          <div class="welcome-art" aria-hidden="true"><div class="sun"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-caption">TAKE THE<br>SCENIC ROUTE</div></div>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2>Your trips</h2></div><button class="button button-dark" id="new-trip-btn">＋ Plan a trip</button></div>
+        <div id="trip-cards" class="trip-grid"></div>
+        <div class="inspiration-strip"><div class="inspiration-symbol">✳</div><div><strong>Good trips start with a good feeling.</strong><p>Choose a place, leave room to wander, and let the details fall into place.</p></div><button class="text-button" id="start-inspiration">Start with an idea <span>↗</span></button></div>
+      </section>
+
+      <section class="view" id="planner-view">
+        <div class="planner-heading"><div><div class="eyebrow">TRIP STUDIO <span class="tiny-dot"></span> NEW CANVAS</div><h1>Design your <em>elsewhere.</em></h1><p class="intro">Start with the feeling. We'll help shape the days.</p></div><button class="button button-outline" id="back-home">← All trips</button></div>
+        <div class="studio-layout">
+          <div class="studio-main">
+            <article class="panel trip-brief">
+              <div class="panel-top"><div><div class="eyebrow">01 / THE BIG PICTURE</div><h2>What's the plan?</h2></div><span class="step-mark">01</span></div>
+              <div class="field-grid">
+                <label class="field field-wide">Give this trip a name<input id="trip-name" placeholder="e.g. A week in the mountains"></label>
+                <label class="field field-wide">Where are you dreaming of?<input id="destination" placeholder="City, region or country"></label>
+                <label class="field">Departure<input type="date" id="start-date"></label>
+                <label class="field">Return<input type="date" id="end-date"></label>
+                <label class="field">Who's coming?<select id="travellers"><option value="Just me">Just me</option><option value="Two travellers">Two travellers</option><option value="Family">Family</option><option value="Friends">Friends</option><option value="Group">A group</option></select></label>
+                <label class="field">Travel pace<select id="pace"><option value="Balanced">A little of everything</option><option value="Slow">Slow and unhurried</option><option value="Full">See as much as possible</option></select></label>
+              </div>
+              <div class="field-label">What are you in the mood for?</div>
+              <div class="interest-list" id="interests">
+                <button class="interest selected" data-interest="Food">Food & local flavour</button><button class="interest" data-interest="Nature">Nature & outdoors</button><button class="interest" data-interest="Culture">Art & culture</button><button class="interest" data-interest="Adventure">A little adventure</button><button class="interest" data-interest="Rest">Rest & slow days</button><button class="interest" data-interest="History">History & heritage</button>
+              </div>
+            </article>
+            <article class="panel budget-panel">
+              <div class="panel-top"><div><div class="eyebrow">02 / THE COMFORT ZONE</div><h2>Set your budget</h2></div><span class="step-mark">02</span></div>
+              <div class="budget-entry"><div><span class="currency-symbol">₹</span><input id="budget" type="number" min="0" step="1000" value="30000" aria-label="Total trip budget"></div><span class="muted">Total budget · INR</span></div>
+              <div class="budget-note">A starting point, not a spending rule. You can adjust it anytime.</div>
+            </article>
+            <article class="panel itinerary-panel">
+              <div class="panel-top"><div><div class="eyebrow">03 / MAKE IT YOURS</div><h2>Your itinerary</h2></div><button class="text-button" id="add-day">＋ Add a day</button></div>
+              <div id="itinerary-empty" class="empty-itinerary"><div class="empty-icon">✳</div><strong>Your days are a blank page.</strong><p>Fill in your trip details and create a first-draft itinerary.</p><button class="button button-dark" id="generate-plan">Create my itinerary <span>→</span></button></div>
+              <div id="itinerary-list" class="itinerary-list"></div>
+            </article>
+          </div>
+          <aside class="studio-aside">
+            <div class="aside-card note-card"><div class="eyebrow">A NOTE TO SELF</div><div class="note-quote">“The best moments are rarely the ones you scheduled.”</div><p>Leave a little breathing room in every day.</p></div>
+            <div class="aside-card progress-card"><div class="eyebrow">YOUR TRIP AT A GLANCE</div><div class="progress-stat"><strong id="days-count">—</strong><span>days away</span></div><div class="progress-line"><span id="progress-fill"></span></div><div class="mini-row"><span>Destination</span><strong id="summary-destination">Not set</strong></div><div class="mini-row"><span>Travellers</span><strong id="summary-travellers">Just me</strong></div><div class="mini-row"><span>Budget</span><strong id="summary-budget">₹30,000</strong></div></div>
+            <div class="aside-card save-card"><span class="save-icon">↗</span><strong>Keep it close.</strong><p>Your trip is saved in this browser as you work.</p><button class="button button-light" id="save-trip">Save trip</button></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="checklist-view">
+        <div class="planner-heading"><div><div class="eyebrow">THE LITTLE THINGS</div><h1>Ready when you <em>are.</em></h1><p class="intro">A flexible checklist for the things that make travel easier.</p></div><button class="button button-outline" id="checklist-home">← My trips</button></div>
+        <div class="checklist-layout">
+          <div class="panel checklist-panel"><div class="panel-top"><div><div class="eyebrow">BEFORE YOU GO</div><h2>Pack with a plan</h2></div><span class="step-mark">01</span></div><div id="packing-list"></div><form id="add-item-form" class="add-item-form"><input id="new-item" placeholder="Add something to remember…" maxlength="70"><button class="button button-dark" type="submit">Add item</button></form></div>
+          <div class="aside-card checklist-tip"><div class="eyebrow">A SMALL REMINDER</div><div class="note-quote">Pack for the trip you're taking, not every trip you can imagine.</div><p>Keep essentials together and leave a little room in your bag.</p></div>
+        </div>
+      </section>
+      <footer class="footer"><span>elsewhere<span class="brand-period">.</span></span><span>Made for the journey, not just the destination.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
 </body>
 </html>
