@@ -47,28 +47,24 @@
         <div class="studio-layout">
           <div class="studio-main">
             <article class="panel trip-brief">
-              <div class="panel-top"><div><div class="eyebrow">01 / THE BIG PICTURE</div><h2>What's the plan?</h2></div><span class="step-mark">01</span></div>
+              <div class="panel-top"><div><div class="eyebrow">TRIP INPUTS · FOUR DETAILS</div><h2>What's the plan?</h2></div><span class="step-mark">01</span></div>
               <div class="field-grid">
-                <label class="field field-wide">Give this trip a name<input id="trip-name" placeholder="e.g. A week in the mountains"></label>
-                <label class="field field-wide">Where are you dreaming of?<input id="destination" placeholder="City, region or country"></label>
-                <label class="field">Departure<input type="date" id="start-date"></label>
-                <label class="field">Return<input type="date" id="end-date"></label>
-                <label class="field">Who's coming?<select id="travellers"><option value="Just me">Just me</option><option value="Two travellers">Two travellers</option><option value="Family">Family</option><option value="Friends">Friends</option><option value="Group">A group</option></select></label>
-                <label class="field">Travel pace<select id="pace"><option value="Balanced">A little of everything</option><option value="Slow">Slow and unhurried</option><option value="Full">See as much as possible</option></select></label>
+                <label class="field field-wide">Starting location<input id="origin" placeholder="e.g. Visakhapatnam, Andhra Pradesh" autocomplete="street-address"></label>
+                <label class="field field-wide">Destination<input id="destination" placeholder="e.g. Araku Valley, Andhra Pradesh" autocomplete="off"></label>
+                <label class="field">Number of days<input id="trip-days" type="number" min="1" max="30" value="3"></label>
+                <label class="field">Total budget (INR)<input id="budget" type="number" min="1" step="500" value="15000"></label>
               </div>
-              <div class="field-label">What are you in the mood for?</div>
-              <div class="interest-list" id="interests">
-                <button class="interest selected" data-interest="Food">Food & local flavour</button><button class="interest" data-interest="Nature">Nature & outdoors</button><button class="interest" data-interest="Culture">Art & culture</button><button class="interest" data-interest="Adventure">A little adventure</button><button class="interest" data-interest="Rest">Rest & slow days</button><button class="interest" data-interest="History">History & heritage</button>
+              <div class="legacy-fields" aria-hidden="true">
+                <input id="trip-name"><input id="start-date"><input id="end-date">
+                <select id="travellers"><option value="Just me" selected>Just me</option></select>
+                <select id="pace"><option value="Balanced" selected>Balanced</option></select>
+                <div id="interests"><button class="interest selected" data-interest="Food">Food</button></div>
               </div>
             </article>
-            <article class="panel budget-panel">
-              <div class="panel-top"><div><div class="eyebrow">02 / THE COMFORT ZONE</div><h2>Set your budget</h2></div><span class="step-mark">02</span></div>
-              <div class="budget-entry"><div><span class="currency-symbol">₹</span><input id="budget" type="number" min="0" step="1000" value="30000" aria-label="Total trip budget"></div><span class="muted">Total budget · INR</span></div>
-              <div class="budget-note">A starting point, not a spending rule. You can adjust it anytime.</div>
-            </article>
+            
             <article class="panel itinerary-panel">
               <div class="panel-top"><div><div class="eyebrow">03 / MAKE IT YOURS</div><h2>Your itinerary</h2></div><button class="text-button" id="add-day">＋ Add a day</button></div>
-              <div id="auto-plan-result" class="auto-plan-result" hidden></div><div id="itinerary-empty" class="empty-itinerary"><div class="empty-icon">✳</div><strong>Your days are a blank page.</strong><p>Enter your destination and dates. Elsewhere will find places to visit and organise each day for you.</p><button class="button button-dark" id="generate-plan">Build my complete trip <span>→</span></button></div>
+              <div id="auto-plan-result" class="auto-plan-result" hidden></div><div id="itinerary-empty" class="empty-itinerary"><div class="empty-icon">✳</div><strong>Your days are a blank page.</strong><p>Enter your start, destination, duration and budget. Elsewhere builds the complete route and daily plan.</p><button class="button button-dark" id="generate-plan">Build my complete trip <span>→</span></button></div>
               <div id="itinerary-list" class="itinerary-list"></div>
             </article>
           </div>
