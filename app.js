@@ -81,6 +81,12 @@
   const categoryOf = p => p.tags?.tourism || p.tags?.historic || p.tags?.leisure || p.tags?.natural || p.tags?.amenity || p.tags?.shop || "place";
   const coordsOf = p => ({lat:p.lat??p.center?.lat,lon:p.lon??p.center?.lon});
   const distanceKm = (a,b) => {const r=6371,rad=x=>x*Math.PI/180,dLat=(b.lat-a.lat)*Math.PI/180,dLon=(b.lon-a.lon)*Math.PI/180;const q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(q));};
+  async function geocodeLocation(place) {
+    const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(place),{headers:{Accept:"application/json"}});
+    if(!response.ok) throw new Error("Could not look up "+place+". Check the spelling and try again.");
+    const rows=await response.json(); if(!rows.length) throw new Error("Location not found: "+place);
+    return {loc:rows[0],lat:Number(rows[0].lat),lon:Number(rows[0].lon)};
+  }
   async function destinationResearch(destination) {
     const geoUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q="+encodeURIComponent(destination);
     const geo=await fetch(geoUrl,{headers:{Accept:"application/json"}});
@@ -120,7 +126,7 @@
     const button=$("#generate-plan");button.disabled=true;button.textContent="Researching your destination…";
     const result=$("#auto-plan-result");result.hidden=false;result.innerHTML='<div class="researching"><span class="research-spinner"></span><strong>Researching '+clean(destination)+'</strong><p>Finding real places, grouping your days and estimating the trip essentials…</p></div>';
     try{
-      const [research,originGeo]=await Promise.all([destinationResearch(destination),destinationResearch(origin)]);
+      const [research,originGeo]=await Promise.all([destinationResearch(destination),geocodeLocation(origin)]);
       const count=requestedDays,interests=$$(".interest.selected").map(b=>b.dataset.interest);
       const selected=research.places.map(p=>({...p,score:scorePlace(p,interests)})).sort((a,b)=>b.score-a.score);
       const chosen=[],used=new Set();
