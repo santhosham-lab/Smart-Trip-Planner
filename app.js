@@ -113,7 +113,7 @@
       items.forEach((item,i)=>{
         const label=document.createElement("label");label.className="check-item";
         const input=document.createElement("input");input.type="checkbox";input.checked=!!item.done;
-        input.addEventListener("change",()=>{item.done=input.checked;label.classList.toggle("done",input.checked);write(PACK_KEY,packing);});
+        input.addEventListener("change",()=>{if(typeof items[i]==="string")items[i]={text:items[i],done:input.checked};else items[i].done=input.checked;label.classList.toggle("done",input.checked);write(PACK_KEY,packing);});
         const span=document.createElement("span");span.textContent=typeof item==="string"?item:item.text;
         if(typeof item==="object"&&item.done)label.classList.add("done");
         label.append(input,span);section.append(label);
