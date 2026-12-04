@@ -137,7 +137,10 @@
       });
       const budget=costEstimate(count,Number($("#budget").value)||0,$("#travellers").value);
       const allNames=chosen.slice(0,8).map(osmName);
-      const weatherText=start&&Math.ceil((new Date(start)-new Date())/86400000)<=15&&new Date(start)>=new Date(new Date().toDateString())?"A date-specific forecast may be available closer to departure.":"A reliable forecast is not available this far ahead; check again 3–5 days before departure.";
+      let weatherText="A reliable forecast is not available this far ahead; check again 3–5 days before departure.";
+      if(start&&new Date(start)>=new Date(new Date().toDateString())&&Math.ceil((new Date(start)-new Date())/86400000)<=15){
+        try{const wx=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+research.lat+"&longitude="+research.lon+"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&start_date="+start+"&end_date="+(end&&end>=start?end:start));if(wx.ok){const wd=await wx.json();const idx=wd.daily?.time?.indexOf(start)??-1;if(idx>=0)weatherText="Forecast for departure: "+wd.daily.temperature_2m_min[idx]+"–"+wd.daily.temperature_2m_max[idx]+"°C, rain chance "+(wd.daily.precipitation_probability_max?.[idx]??"—")+"%. Check again before leaving.";}}catch(e){}
+      }
       result.innerHTML="";
       const head=document.createElement("div");head.className="plan-overview";
       const label=document.createElement("div");label.className="eyebrow";label.textContent="YOUR TRIP, RESEARCHED";head.append(label);
@@ -180,6 +183,7 @@
         item.append(time,detail,link);content.append(item);
       });
       if(day.stops?.length>1){const route=document.createElement("a");route.className="day-route";route.href=mapsDirections(day.stops[0].name,day.stops[day.stops.length-1].name);route.target="_blank";route.rel="noopener";route.textContent="Open day route in Google Maps ↗";content.append(route);}
+      const food=document.createElement("a");food.className="day-route";food.href=mapsSearch("local restaurants and cafes near "+(day.stops?.[0]?.address||$("#destination").value));food.target="_blank";food.rel="noopener";food.textContent="Find lunch & dinner nearby ↗";content.append(food);
       const del=document.createElement("button");del.className="day-delete";del.setAttribute("aria-label","Remove day");del.textContent="×";del.addEventListener("click",()=>{itinerary.splice(i,1);renderItinerary();updateSummary();});
       row.append(num,content,del);host.append(row);
     });
