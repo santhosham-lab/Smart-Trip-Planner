@@ -27,13 +27,13 @@
   }
   function freshTrip() {
     currentTripId=null; itinerary=[];
-    ["trip-name","destination","start-date","end-date"].forEach(id=>$("#"+id).value="");
+    ["trip-name","origin","destination","start-date","end-date"].forEach(id=>$("#"+id).value=""); $("#trip-days").value=3;
     $("#travellers").value="Just me"; $("#pace").value="Balanced"; $("#budget").value=30000;
     $$(".interest").forEach((b,i)=>b.classList.toggle("selected",i===0));
     renderItinerary(); updateSummary(); showView("planner");
   }
   function formTrip() {
-    return {id:currentTripId||("trip-"+Date.now()),name:$("#trip-name").value.trim()||($("#destination").value.trim()? "A trip to "+$("#destination").value.trim():"Untitled trip"),destination:$("#destination").value.trim(),start:$("#start-date").value,end:$("#end-date").value,travellers:$("#travellers").value,pace:$("#pace").value,budget:Number($("#budget").value)||0,interests:$$(".interest.selected").map(b=>b.dataset.interest),itinerary};
+    return {id:currentTripId||("trip-"+Date.now()),origin:$("#origin").value.trim(),days:dayCount(),name:$("#trip-name").value.trim()||($("#destination").value.trim()? "A trip to "+$("#destination").value.trim():"Untitled trip"),destination:$("#destination").value.trim(),start:$("#start-date").value,end:$("#end-date").value,travellers:$("#travellers").value,pace:$("#pace").value,budget:Number($("#budget").value)||0,interests:$$(".interest.selected").map(b=>b.dataset.interest),itinerary};
   }
   function saveTrip() {
     const trip=formTrip(); currentTripId=trip.id;
@@ -45,7 +45,7 @@
     const t=trips.find(x=>x.id===id); if(!t)return;
     currentTripId=t.id; itinerary=Array.isArray(t.itinerary)?t.itinerary:[];
     $("#trip-name").value=t.name==="Untitled trip"?"":t.name;
-    $("#destination").value=t.destination||""; $("#start-date").value=t.start||""; $("#end-date").value=t.end||"";
+    $("#origin").value=t.origin||""; $("#trip-days").value=t.days||3; $("#destination").value=t.destination||""; $("#start-date").value=t.start||""; $("#end-date").value=t.end||"";
     $("#travellers").value=t.travellers||"Just me"; $("#pace").value=t.pace||"Balanced"; $("#budget").value=t.budget||0;
     $$(".interest").forEach(b=>b.classList.toggle("selected",(t.interests||[]).includes(b.dataset.interest)));
     renderItinerary(); updateSummary(); showView("planner");
@@ -63,16 +63,12 @@
     add.innerHTML='<span class="plus">＋</span><h3>A new adventure</h3><p>Start with a place or just a feeling.</p>'; add.addEventListener("click",freshTrip); host.append(add);
     if(!trips.length){const hint=document.createElement("p");hint.className="muted";hint.textContent="Your collection is waiting for its first story.";host.prepend(hint);}
   }
-  function dayCount() {
-    if(!$("#start-date").value||!$("#end-date").value)return 0;
-    const a=new Date($("#start-date").value+"T00:00:00"),b=new Date($("#end-date").value+"T00:00:00");
-    return Math.max(0,Math.round((b-a)/86400000)+1);
-  }
+  function dayCount() { return Math.max(1,Math.min(30,Number($("#trip-days")?.value)||3)); }
   function updateSummary() {
     const n=dayCount(); $("#days-count").textContent=n||"—";
-    $("#summary-destination").textContent=$("#destination").value.trim()||"Not set";
+    $("#summary-destination").textContent=$("#origin").value.trim()?$("#origin").value.trim()+" → "+($("#destination").value.trim()||"…"):($("#destination").value.trim()||"Not set");
     $("#summary-travellers").textContent=$("#travellers").value;
-    $("#summary-budget").textContent=money($("#budget").value);
+    if($("#summary-budget"))$("#summary-budget").textContent=money($("#budget").value);
     $("#progress-fill").style.width=Math.min(100,(itinerary.length/Math.max(1,n))*100)+"%";
   }
   const interestTags = {
@@ -116,26 +112,29 @@
     return {people,stay:Math.round(total*.38),food:Math.round(total*.27),local:Math.round(total*.18),activities:Math.round(total*.17),perPerson:Math.round(perPerson)};
   }
   async function makePlan() {
-    const destination=$( "#destination").value.trim(),start=$( "#start-date").value,end=$( "#end-date").value;
-    if(!destination){notify("Add a destination first.");$("#destination").focus();return;}
+    const origin=$("#origin").value.trim(),destination=$("#destination").value.trim(),start="",end="";
+    if(!origin){notify("Add your starting location.");$("#origin").focus();return;}
+    if(!destination){notify("Add your destination.");$("#destination").focus();return;}
+    const requestedDays=dayCount();
     if(start&&end&&end<start){notify("Return date must be after departure.");return;}
     const button=$("#generate-plan");button.disabled=true;button.textContent="Researching your destination…";
     const result=$("#auto-plan-result");result.hidden=false;result.innerHTML='<div class="researching"><span class="research-spinner"></span><strong>Researching '+clean(destination)+'</strong><p>Finding real places, grouping your days and estimating the trip essentials…</p></div>';
     try{
-      const research=await destinationResearch(destination);
-      const count=Math.max(1,Math.min(dayCount()||3,14)),interests=$$(".interest.selected").map(b=>b.dataset.interest);
+      const [research,originGeo]=await Promise.all([destinationResearch(destination),destinationResearch(origin)]);
+      const count=requestedDays,interests=$$(".interest.selected").map(b=>b.dataset.interest);
       const selected=research.places.map(p=>({...p,score:scorePlace(p,interests)})).sort((a,b)=>b.score-a.score);
       const chosen=[],used=new Set();
       while(chosen.length<Math.min(selected.length,Math.max(3,count*3))){let best=null,bestScore=-Infinity;for(const p of selected){if(used.has(p.id))continue;let proximity=0;if(chosen.length){const last=chosen[chosen.length-1];proximity=Math.max(-3,3-distanceKm(coordsOf(last),coordsOf(p))*.22);}const s=p.score+proximity+Math.random()*.15;if(s>bestScore){best=p;bestScore=s;}}if(!best)break;used.add(best.id);chosen.push(best);}
       const city=research.loc.display_name.split(",").slice(0,3).join(", ");
+      let intercity=null; try { const rr=await fetch("https://router.project-osrm.org/route/v1/driving/"+originGeo.lon+","+originGeo.lat+";"+research.lon+","+research.lat+"?overview=false"); if(rr.ok){const rd=await rr.json();if(rd.routes?.[0])intercity={km:Math.round(rd.routes[0].distance/1000),hours:Math.round(rd.routes[0].duration/3600*10)/10};}} catch(e){}
       const dayTitles=["Arrival & first impressions","The heart of the destination","Local life & hidden corners","A day outdoors","Culture, food & discoveries","A slower change of pace","Your final wander"];
       itinerary=Array.from({length:count},(_,i)=>{
         const picks=chosen.slice(i*3,i*3+3);
         if(!picks.length&&chosen.length)picks.push(chosen[i%chosen.length]);
-        const date=start?new Date(new Date(start+"T00:00:00").getTime()+i*86400000).toISOString().slice(0,10):"";
+        const date="";
         return {title:dayTitles[i%dayTitles.length],date,notes:picks.length?"A suggested day around "+picks.map(osmName).join(", ")+". Times are flexible; check venue opening hours before setting out.":"Explore the destination at your own pace. Use the local discovery links below to find current attractions and experiences.",stops:picks.map((p,j)=>({name:osmName(p),category:categoryOf(p).replaceAll("_"," "),lat:p.lat,lon:p.lon,slot:["09:30","13:00","16:00"][j],duration:["1.5–2 hours","1–1.5 hours","1–2 hours"][j],address:p.tags["addr:street"]||p.tags["addr:place"]||city}))};
       });
-      const budget=costEstimate(count,Number($("#budget").value)||0,$("#travellers").value);
+      const totalBudget=Number($("#budget").value)||0; const budget={travel:Math.round(totalBudget*.25),stay:Math.round(totalBudget*.30),food:Math.round(totalBudget*.25),local:Math.round(totalBudget*.10),activities:Math.round(totalBudget*.10)};
       const allNames=chosen.slice(0,8).map(osmName);
       let weatherText="A reliable forecast is not available this far ahead; check again 3–5 days before departure.";
       if(start&&new Date(start)>=new Date(new Date().toDateString())&&Math.ceil((new Date(start)-new Date())/86400000)<=15){
@@ -145,14 +144,14 @@
       const head=document.createElement("div");head.className="plan-overview";
       const label=document.createElement("div");label.className="eyebrow";label.textContent="YOUR TRIP, RESEARCHED";head.append(label);
       const title=document.createElement("h3");title.textContent=city;head.append(title);
-      const desc=document.createElement("p");desc.textContent=research.places.length+" named places found nearby · "+count+" day plan · "+($("#travellers").value||"travellers");head.append(desc);
+      const desc=document.createElement("p");desc.textContent=originGeo.loc.display_name.split(",").slice(0,2).join(", ")+" → "+city+" · "+count+" days · "+research.places.length+" named places found";head.append(desc);
       const grid=document.createElement("div");grid.className="plan-links";
-      [[ "Explore destination map",mapsSearch(destination+" attractions") ],["Find stays nearby",mapsSearch("hotels in "+destination)],["Restaurants & local food",mapsSearch("best local restaurants in "+destination)],["Getting around",mapsSearch("public transport in "+destination)]].forEach(([txt,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=txt+" ↗";grid.append(a);});
+      [[ "Starting point & destination route",mapsDirections(origin,destination) ],["Explore destination map",mapsSearch(destination+" attractions") ],["Find stays nearby",mapsSearch("budget hotels and homestays in "+destination)],["Restaurants & local food",mapsSearch("local restaurants in "+destination)],["Getting around",mapsSearch("public transport in "+destination)]].forEach(([txt,url])=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=txt+" ↗";grid.append(a);});
       head.append(grid);
       const costs=document.createElement("div");costs.className="cost-breakdown";
-      costs.innerHTML='<div class="eyebrow">BUDGET GUIDE · YOUR TOTAL BUDGET</div><strong>'+money($("#budget").value)+'</strong><div class="cost-grid"><span>Stay guide <b>'+money(budget.stay)+'</b></span><span>Food guide <b>'+money(budget.food)+'</b></span><span>Local transport <b>'+money(budget.local)+'</b></span><span>Activities <b>'+money(budget.activities)+'</b></span></div><small>Planning split only, not live quotes. Prices vary by season, availability and travel style.</small>';
+      costs.innerHTML='<div class="eyebrow">BUDGET ALLOCATION · TOTAL</div><strong>'+money(totalBudget)+'</strong><div class="cost-grid"><span>Travel to/from destination <b>'+money(budget.travel)+'</b></span><span>Accommodation <b>'+money(budget.stay)+'</b></span><span>Food & water <b>'+money(budget.food)+'</b></span><span>Local transport <b>'+money(budget.local)+'</b></span><span>Entry fees & activities <b>'+money(budget.activities)+'</b></span></div><small>Indicative allocation for one traveller, not live prices or confirmed availability. Verify fares and room rates before payment.</small>';
       const weather=document.createElement("p");weather.className="weather-note";weather.textContent="Weather: "+weatherText;
-      result.append(head,costs,weather);
+      result.append(head,costs); const travelNote=document.createElement("p");travelNote.className="weather-note";travelNote.textContent=intercity?"Road route estimate: about "+intercity.km+" km and "+intercity.hours+" hours one way. Actual journey time and fare depend on traffic and transport mode.":"Route distance could not be calculated automatically; use the route link above for current directions."; result.append(travelNote);
       if(!research.places.length){const note=document.createElement("p");note.className="research-note";note.textContent="The places database did not return individual attractions for this destination. Your day-by-day framework is ready, with live map searches for attractions, food and stays above.";result.append(note);}
       renderItinerary();updateSummary();notify("Your researched trip plan is ready.");
     }catch(err){result.innerHTML="";const p=document.createElement("p");p.className="research-error";p.textContent=err.message||"Could not research this destination right now. Please try again.";result.append(p);notify("Trip research could not be completed.");}
@@ -217,7 +216,7 @@
   $("#add-day").addEventListener("click",()=>{itinerary.push({title:"A day to explore",notes:"Add the places, moments and little details you want to remember."});renderItinerary();updateSummary();});
   $$(".side-link").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   $$(".interest").forEach(b=>b.addEventListener("click",()=>{b.classList.toggle("selected");}));
-  ["trip-name","destination","start-date","end-date","travellers","pace","budget"].forEach(id=>$("#"+id).addEventListener("change",updateSummary));
+  ["origin","trip-days","trip-name","destination","start-date","end-date","travellers","pace","budget"].forEach(id=>$("#"+id).addEventListener("change",updateSummary));
   $("#start-date").addEventListener("change",()=>{if($("#end-date").value&&$("#end-date").value<$("#start-date").value)$("#end-date").value=$("#start-date").value;updateSummary();});
   trips=read(STORAGE_KEY,[]);packing=read(PACK_KEY,defaultPacking);renderTrips();renderPacking();updateSummary();
 })();
