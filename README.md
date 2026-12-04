@@ -1,43 +1,34 @@
-# SmartTrip Planner
+# Elsewhere
 
-A browser-based, India-focused road-trip planner. The app is a static site: open `index.html` locally or publish the repository with GitHub Pages.
+Elsewhere is a fresh, browser-based trip-design workspace. It is intentionally built as a new product direction rather than an iteration of the previous route-planning interface.
 
-## Features
+## What it does
 
-- Multi-stop route planning with road-distance and travel-time estimates using OpenStreetMap Nominatim and OSRM.
-- Day-by-day driving plan, suggested breaks, sightseeing stops and destination-area discovery.
-- Trip budgets for fuel, tolls, transport, accommodation, food, activities and contingency.
-- Transport-mode comparisons (car, bike, cab, bus, train and flight) and adjustable travel style.
-- Local essentials near the destination: mapped fuel stations, accommodation, restaurants/cafés and attractions from OpenStreetMap Overpass.
-- Solo, couple, family and friends/group recommendation guidance.
-- Print-friendly itinerary / save as PDF.
-- A built-in Ladakh sample itinerary.
+- Create and save multiple trip canvases in a personal collection.
+- Set destination, dates, traveller group, travel pace, interests and an overall budget.
+- Generate an editable first-draft itinerary based on selected interests and trip length.
+- Add, edit and remove itinerary days.
+- Keep a reusable packing checklist and add custom items.
+- Save trips and checklist progress in the browser with local storage.
+- Responsive layout for desktop, tablet and mobile.
 
 ## Run locally
 
-No build step or package installation is required.
-
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser.
-3. Enter a starting point and destination, then select **Plan my trip**.
-
-For best results, serve the folder through a local static server (for example, `python -m http.server 8000`) and open `http://localhost:8000`.
+Open `index.html` in a modern browser. No build step or package installation is required.
 
 ## Publish with GitHub Pages
 
-In GitHub, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then save. GitHub Pages will publish the static app.
+1. Open the repository's **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select the default branch and the `/ (root)` folder, then save.
+4. GitHub will display the published URL in the Pages section when deployment completes.
 
-## Data sources and limitations
+## Data and limitations
 
-- **Geocoding:** OpenStreetMap Nominatim.
-- **Road routing:** OSRM demo routing service.
-- **Nearby places:** OpenStreetMap Overpass API.
-- **Some sightseeing discovery:** Wikipedia geosearch.
+This version is a self-contained front-end prototype. Trip data and checklist state are stored in the current browser only; they are not synced across devices or backed up to a server. It does not yet connect to live flight, hotel, ticketing, weather, maps, or booking providers. The generated itinerary is an editable planning draft, not a live destination recommendation feed.
 
-These public/community endpoints have usage policies, rate limits and variable availability. The app uses best-effort lookups and can fall back to estimated distances. Nearby listings are not a live inventory: petrol stock, room availability, restaurant seating, opening status, prices, ratings and road closures are not guaranteed. Confirm critical details directly with providers and local authorities before travel.
+## Structure
 
-The budget is an estimate based on user inputs and typical rates, not a booking quote. Route geometry and travel time are estimates and can change with traffic, weather, road conditions and restrictions.
-
-## Next production upgrades
-
-For reliable production use, connect licensed routing/places providers and booking partners; add server-side API key protection, caching, rate-limit handling, live traffic/closures, verified fuel and lodging availability, user accounts, saved trips, and automated tests.
+- `index.html` — application structure
+- `styles.css` — visual system and responsive layout
+- `app.js` — trip state, itinerary drafting, checklist and browser persistence
